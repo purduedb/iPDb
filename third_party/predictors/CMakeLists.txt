@@ -18,7 +18,8 @@ if (ENABLE_PREDICT)
   endif ()
 
   if (ENABLE_LLM_API)
-    add_subdirectory(llm_api)  
+    add_subdirectory(llm_api)
+    add_subdirectory(jev)
   endif()
 endif()
 

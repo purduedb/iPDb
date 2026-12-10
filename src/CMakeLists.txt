@@ -103,7 +103,7 @@ if(PREDICTOR_IMPL)
 endif()
 
 if(ENABLE_LLM_API)
-  list(APPEND DUCKDB_PREDICTOR_LIBS duckdb_llm_api)
+  list(APPEND DUCKDB_PREDICTOR_LIBS duckdb_jev duckdb_llm_api)
 endif()
 
 foreach(LINK_LIB ${DUCKDB_LINK_LIBS})

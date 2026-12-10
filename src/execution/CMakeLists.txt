@@ -21,6 +21,7 @@ endif()
 if(ENABLE_LLM_API)
   message(STATUS "Added LLM API include directories")
   include_directories(../../third_party/predictors/llm_api/include)
+  include_directories(../../third_party/predictors/jev/include)
 endif()
 
 add_subdirectory(expression_executor)

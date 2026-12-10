@@ -417,8 +417,15 @@ endif()
 
 string(REGEX MATCH ".*dev.*" DUCKDB_EXTENSION_FOLDER_IS_VERSION "${DUCKDB_VERSION}")
 
+# iPDb is a DuckDB fork with its own version numbers, but official and community
+# extensions are published per upstream DuckDB release. Pin the upstream version this
+# fork is based on so extensions are installed and loaded for it. Update on upstream bumps.
+set(DUCKDB_UPSTREAM_VERSION "v1.5.5" CACHE STRING "Upstream DuckDB version used for extension compatibility")
+
 if(DUCKDB_EXPLICIT_VERSION)
   set(DUCKDB_NORMALIZED_VERSION "${DUCKDB_EXPLICIT_VERSION}")
+elseif(DUCKDB_UPSTREAM_VERSION)
+  set(DUCKDB_NORMALIZED_VERSION "${DUCKDB_UPSTREAM_VERSION}")
 elseif(DUCKDB_EXTENSION_FOLDER_IS_VERSION AND NOT GIT_COMMIT_HASH STREQUAL "")
   set(DUCKDB_NORMALIZED_VERSION "${GIT_COMMIT_HASH}")
 else()

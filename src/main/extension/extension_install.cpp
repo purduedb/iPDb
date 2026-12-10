@@ -36,6 +36,10 @@ const string ExtensionHelper::GetVersionDirectoryName() {
 #ifdef DUCKDB_WASM_VERSION
 	return DUCKDB_QUOTE_DEFINE(DUCKDB_WASM_VERSION);
 #endif
+#ifdef DUCKDB_EXTENSION_ENGINE_VERSION
+	// iPDb: use the pinned upstream DuckDB version instead of the fork's own version
+	return DUCKDB_EXTENSION_ENGINE_VERSION;
+#endif
 	if (IsRelease(DuckDB::LibraryVersion())) {
 		return NormalizeVersionTag(DuckDB::LibraryVersion());
 	} else {

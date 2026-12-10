@@ -15,6 +15,7 @@
 
 #if defined(ENABLE_PREDICT) && defined(ENABLE_LLM_API)
 #include "llm_api.hpp"
+#include "jev.hpp"
 #endif
 
 namespace duckdb {
@@ -72,6 +73,9 @@ unique_ptr<Predictor> PhysicalPredict::InitPredictor(const PredictInfo &info, co
 #endif
 	if (is_api) {
 #if defined(ENABLE_LLM_API)
+		if (JevPredictor::IsJevModel(info.model_path, info.base_api)) {
+			return make_uniq<JevPredictor>(info.prompt, info.base_api, api_key);
+		}
 		return make_uniq<LlmApiPredictor>(info.prompt, info.base_api, api_key);
 #else
 		throw InternalException("Unable to infer LLM API model without `ENABLE_LLM_API` build option.");

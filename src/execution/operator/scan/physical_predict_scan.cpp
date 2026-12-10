@@ -10,6 +10,7 @@
 
 #if defined(ENABLE_PREDICT) && defined(ENABLE_LLM_API)
 #include "llm_api.hpp"
+#include "jev.hpp"
 #endif
 
 #define CHUNK_PRED 1
@@ -45,6 +46,9 @@ unique_ptr<Predictor> PhysicalPredictScan::InitPredictor(const PredictInfo &info
 #endif
 	if (is_api) {
 #if defined(ENABLE_LLM_API)
+		if (JevPredictor::IsJevModel(info.model_path, info.base_api)) {
+			return make_uniq<JevPredictor>(info.prompt, info.base_api, api_key);
+		}
 		return make_uniq<LlmApiPredictor>(info.prompt, info.base_api, api_key);
 #else
 		throw InternalException("Unable to infer LLM API model without `ENABLE_LLM_API` build option.");
