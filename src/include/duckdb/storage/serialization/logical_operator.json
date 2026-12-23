@@ -1076,19 +1076,7 @@
     "class": "LogicalPredict",
     "base": "LogicalOperator",
     "enum": "LOGICAL_PREDICT",
-    "members": [
-      {
-        "id": 200,
-        "name": "predict_index",
-        "type": "idx_t"
-      },
-      {
-        "id": 201,
-        "name": "bound_predict",
-        "type": "BoundPredictInfo*"
-      }
-    ],
-    "constructor": ["predict_index", "bound_predict"]
+    "custom_implementation": true
   },
   {
     "class": "LogicalGet",

@@ -219,6 +219,11 @@ bool CTEInlining::Inline(unique_ptr<LogicalOperator> &op, LogicalOperator &mater
 }
 
 void PreventInlining::VisitOperator(LogicalOperator &op) {
+	if (op.type == LogicalOperatorType::LOGICAL_PREDICT) {
+		// iPDb: same as for PREDICT expressions below
+		prevent_inlining = true;
+		return;
+	}
 	VisitOperatorExpressions(op);
 	// We can stop checking early if we already know that inlining is not possible
 	if (!prevent_inlining) {
@@ -228,6 +233,13 @@ void PreventInlining::VisitOperator(LogicalOperator &op) {
 
 void PreventInlining::VisitExpression(unique_ptr<Expression> *expression) {
 	auto &expr = *expression;
+
+	if (expr->GetExpressionClass() == ExpressionClass::PREDICT) {
+		// iPDb: inlining would repeat the model calls for every reference to the CTE, and the (volatile)
+		// outputs could differ between the references
+		prevent_inlining = true;
+		return;
+	}
 
 	if (expr->GetExpressionClass() == ExpressionClass::BOUND_FUNCTION) {
 		auto &bound_function = expr->Cast<BoundFunctionExpression>();
