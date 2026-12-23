@@ -101,17 +101,13 @@ unique_ptr<Expression> BoundPredictExpression::Copy() const {
 }
 
 void BoundPredictExpression::Serialize(Serializer &serializer) const {
-	Expression::Serialize(serializer);
-	serializer.WriteProperty(200, "return_type", return_type);
-	serializer.WriteProperty(201, "children", children);
+	// The bound model info (which includes the resolved API key) is not serializable. Throw instead of dropping it, so
+	// that callers that copy plans through serialization (e.g. CTE inlining) fall back to not copying.
+	throw NotImplementedException("Serialization of PREDICT expressions is not supported");
 }
 
 unique_ptr<Expression> BoundPredictExpression::Deserialize(Deserializer &deserializer) {
-	auto return_type = deserializer.ReadProperty<LogicalType>(200, "return_type");
-	auto children = deserializer.ReadProperty<vector<unique_ptr<Expression>>>(201, "children");
-
-	auto result = make_uniq<BoundPredictExpression>(return_type, std::move(children));
-	return std::move(result);
+	throw NotImplementedException("Deserialization of PREDICT expressions is not supported");
 }
 
 } // namespace duckdb

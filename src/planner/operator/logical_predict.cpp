@@ -1,5 +1,7 @@
 #include "duckdb/planner/operator/logical_predict.hpp"
 
+#include "duckdb/common/serializer/deserializer.hpp"
+#include "duckdb/common/serializer/serializer.hpp"
 #include "duckdb/main/config.hpp"
 
 namespace duckdb {
@@ -31,6 +33,15 @@ string LogicalPredict::GetName() const {
 	}
 #endif
 	return LogicalOperator::GetName();
+}
+
+void LogicalPredict::Serialize(Serializer &serializer) const {
+	// See BoundPredictExpression::Serialize
+	throw NotImplementedException("Serialization of PREDICT operators is not supported");
+}
+
+unique_ptr<LogicalOperator> LogicalPredict::Deserialize(Deserializer &deserializer) {
+	throw NotImplementedException("Deserialization of PREDICT operators is not supported");
 }
 
 } // namespace duckdb

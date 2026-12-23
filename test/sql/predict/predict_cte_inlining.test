@@ -1,0 +1,56 @@
+# name: test/sql/predict/predict_cte_inlining.test
+# description: CTEs with LLM calls that are referenced several times must not be inlined (EXPLAIN only, no LLM calls)
+# group: [predict]
+
+statement ok
+CREATE LLM MODEL m PATH 'dummy-model' ON PROMPT API 'http://127.0.0.1:9/v1/';
+
+statement ok
+CREATE TABLE reviews(id INTEGER, text VARCHAR);
+
+# the LIMIT above the CTE references makes the optimizer try to inline the CTE
+
+# LLM expression, AS
+query II
+EXPLAIN WITH labeled AS (
+	SELECT id, LLM m PROMPT 'Is {{text}} positive or negative? {label VARCHAR}' AS label FROM reviews
+)
+SELECT a.id, b.id FROM labeled AS a JOIN labeled AS b ON a.id < b.id WHERE a.label = b.label LIMIT 5;
+----
+physical_plan	<REGEX>:.*CTE_SCAN.*CTE_SCAN.*
+
+# LLM expression, AS NOT MATERIALIZED
+query II
+EXPLAIN WITH labeled AS NOT MATERIALIZED (
+	SELECT id, LLM m PROMPT 'Is {{text}} positive or negative? {label VARCHAR}' AS label FROM reviews
+)
+SELECT a.id, b.id FROM labeled AS a JOIN labeled AS b ON a.id < b.id WHERE a.label = b.label LIMIT 5;
+----
+physical_plan	<REGEX>:.*CTE_SCAN.*CTE_SCAN.*
+
+# LLM table function, AS
+query II
+EXPLAIN WITH labeled AS (
+	SELECT id, label FROM LLM m (PROMPT 'Is {{text}} positive or negative? {label VARCHAR}' ON reviews)
+)
+SELECT a.id, b.id FROM labeled AS a JOIN labeled AS b ON a.id < b.id WHERE a.label = b.label LIMIT 5;
+----
+physical_plan	<REGEX>:.*CTE_SCAN.*CTE_SCAN.*
+
+# LLM table function, AS NOT MATERIALIZED
+query II
+EXPLAIN WITH labeled AS NOT MATERIALIZED (
+	SELECT id, label FROM LLM m (PROMPT 'Is {{text}} positive or negative? {label VARCHAR}' ON reviews)
+)
+SELECT a.id, b.id FROM labeled AS a JOIN labeled AS b ON a.id < b.id WHERE a.label = b.label LIMIT 5;
+----
+physical_plan	<REGEX>:.*CTE_SCAN.*CTE_SCAN.*
+
+# a single reference is still inlined, as that does not require a copy
+query II
+EXPLAIN WITH labeled AS (
+	SELECT id, LLM m PROMPT 'Is {{text}} positive or negative? {label VARCHAR}' AS label FROM reviews
+)
+SELECT * FROM labeled LIMIT 5;
+----
+physical_plan	<!REGEX>:.*CTE.*
